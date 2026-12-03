@@ -1,28 +1,8 @@
-# Repository Guidelines
+# 论文实验工作约定
 
-## Project Structure
+当前研究任务是从头设计移动 D2D 的 LLM 波束赋形器。主实验在决策帧 f−1 已获得最近四个同步、无噪声、完整的复数 CSI 快照 H[f−4:f]，最新一帧对照只取 H[f−1]。输出下一发送帧的复数 W[8,4]，每个 Tx 使用 0.1 mW。主指标为理想按时交付下的长时平均真实 WSR，batch 1 的 12 ms 实测交付单列。以[同步 CSI 口径](docs/simulation.md)为准。
 
-- `d2d_beamforming/` encodes the D2D interference graph with a numerical Transformer and trains an output head for continuous complex beam weights. Its README documents the DeepSeek experiment and local smoke command.
-- `d2d_beam_selector/` contains the NumPy-based D2D beam selector. The CLI lives in `__main__.py`, CSI loading and weighted sum-rate (WSR) scoring in `core.py`, and API configuration and transport in `config.py` and `provider.py`.
-- `swan_isac_forward/` and `swan_isac_repro/` each contain a PyTorch model in `model.py` and a standalone CLI in `forward.py`. Check both copies when changing shared behavior. The root `swan_isac_forward.zip` is a distribution archive.
-- Each component has a README with input formats and usage examples. The root `d2d_provider.json` holds default provider settings.
-
-## Local Development
-
-Use Python 3.10 or later in a virtual environment. Run the following commands from the repository root.
-
-- `python -m pip install numpy` installs the D2D dependency. Run `python -m d2d_beam_selector --demo --offline` to score the built-in scene without an API request.
-- `python -m d2d_beam_selector --check-config` checks local provider settings without contacting the endpoint. Supply credentials through an environment variable or a private key file.
-- `python -m pip install "torch>=2.4"` installs the SWAN dependency. Run `python swan_isac_forward/forward.py` or `python swan_isac_repro/forward.py` to exercise the default backbone on synthetic CSI. See the component README for optional GPT-2 dependencies.
-
-## Coding Style
-
-Use four-space indentation, `snake_case` for functions and modules, `PascalCase` for classes, and a leading underscore for internal helpers. Match nearby type annotations. Document tensor axis order, complex dtypes, and power units when changing numerical interfaces.
-
-## Verification
-
-Use the relevant smoke commands above. For D2D scoring changes, compare per-link rates and WSR against the exhaustive baseline on the deterministic demo. For SWAN changes, verify output shapes and complex beam weights in each affected copy. This checkout has no configured test suite, coverage target, formatter, or linter.
-
-## Commits and Pull Requests
-
-Git history is unavailable in this checkout. Use concise, imperative commit subjects such as `Validate CSI pairing order`. In pull requests, describe the behavior change, link any related issue, and list the commands and results used to verify it. Include a small input or output example when a CLI or numerical interface changes.
+- 正式比较使用与模型信息相同的强因果 WMMSE。同步四帧主实验需要用同一历史生成并冻结后验。此前 12 图上的 26.4879 及其冻结后验、原始发送波束属于异步导频协议，见[复现说明](docs/reproduce.md)。
+- 新模型按 [研究设计](README.md) 构建专用数值 tokenizer、完整 LLM 和只读取 LLM 隐状态的结构化求解头。只在训练和开发地图上调参。后续的新模型训练从预训练骨干和新初始化的任务模块启动。
+- 先用 `python -m d2d_beamforming sync-audit` 核对同步输入。新模型完成后，用相同的输入信息、发送帧和 WSR 公式评测，并在结果中写明协议标识。
+- 修改数值接口时说明 CSI 轴顺序、复数行信道约定、决策及发送帧索引和功率单位。运行复算入口 `python -m d2d_beamforming` 验证结果。

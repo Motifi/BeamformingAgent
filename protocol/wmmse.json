@@ -1,0 +1,171 @@
+{
+  "method": "strong causal WMMSE",
+  "first_frame": 25,
+  "last_frame": 143,
+  "tx_power_w": 0.0001,
+  "frame_seconds": 0.012,
+  "mean_wsr": 26.487869847287914,
+  "budget": {
+    "draws": 1024,
+    "steps": 960,
+    "random_starts": 6,
+    "posterior": "directional",
+    "warm": false,
+    "tolerance": 1e-07
+  },
+  "posterior_origin": {
+    "description": "Causal directional posterior estimated from delivered pilots; fixed per frame.",
+    "estimator_sha256": "a5c984210ff42bb07aa92c39e13ddd7c371a970d29250a5ca95137e04f2c89bb",
+    "predictor_sha256": "9781b520b5bc2f0870091111204b00fa325aa683879e2eb7599a306d67b84c67",
+    "backbone_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+    "original_registration_sha256": "00cfdf8af817e54041a71d93b661ef5981741e12e9c06e258aed493b14e21282"
+  },
+  "routes": [
+    {
+      "map": 9940,
+      "route": 0,
+      "family": "random-buildings",
+      "channel": "data/holdout/routes/map-9940-route-0.npz",
+      "channel_sha256": "0a1e725c25ba471f1394d078be3ae52e31d2d9d7c792d64fe7f9dd2461fb5553",
+      "beam": "data/holdout/beams/wmmse-strong-quality/9940-0.npz",
+      "beam_sha256": "e6e15e289b2dba2de3a32963e748e6538d4ad18fc7d5afb9e75f131fc5054a85",
+      "posterior": "data/holdout/wmmse-posterior/9940-0.npz",
+      "posterior_sha256": "887c3fa5ad24a222f6f4d1f99c3ebd0ff2d4a43791313939e45185a00f9ec0f7"
+    },
+    {
+      "map": 9941,
+      "route": 0,
+      "family": "random-buildings",
+      "channel": "data/holdout/routes/map-9941-route-0.npz",
+      "channel_sha256": "d26f1759fc1242ef831715723744c360de6f8e1d2f25d8d970066cd072fedcc7",
+      "beam": "data/holdout/beams/wmmse-strong-quality/9941-0.npz",
+      "beam_sha256": "80299ef5a86fbf602d057e4e4ce227f080f19f3cad8ae107e7355d5b164c59af",
+      "posterior": "data/holdout/wmmse-posterior/9941-0.npz",
+      "posterior_sha256": "8399d04bf1a501f35a8451bc33fbde696b8e54a334230b5e23f9d630469becb1"
+    },
+    {
+      "map": 9942,
+      "route": 0,
+      "family": "random-buildings",
+      "channel": "data/holdout/routes/map-9942-route-0.npz",
+      "channel_sha256": "bb65a1714ef76cf43f2a1a4e9650a5faa03e99eb043bc6150c2ee0dc320b7bcc",
+      "beam": "data/holdout/beams/wmmse-strong-quality/9942-0.npz",
+      "beam_sha256": "e5f0322c08846b329685dfecc796d1442036f20542b3ff4633ec7e861ca03acc",
+      "posterior": "data/holdout/wmmse-posterior/9942-0.npz",
+      "posterior_sha256": "533c004242c1efd39be05dabf6752c52dd2f3e6240fc221bf0fedd88a6eea796"
+    },
+    {
+      "map": 9943,
+      "route": 0,
+      "family": "random-buildings",
+      "channel": "data/holdout/routes/map-9943-route-0.npz",
+      "channel_sha256": "58147c94ec3c98df5e89b337829f7f0e241bb60eb52ef0dbd4ef911bd91802bf",
+      "beam": "data/holdout/beams/wmmse-strong-quality/9943-0.npz",
+      "beam_sha256": "bf1e7d11513ccce56ae0209eb03561053e717bcfe567c5d4684defa55562b89d",
+      "posterior": "data/holdout/wmmse-posterior/9943-0.npz",
+      "posterior_sha256": "7a1b5fe2d9202170111573daf758d6a90380ae77f97bef55fbf0aefa1143bad7"
+    },
+    {
+      "map": 9944,
+      "route": 0,
+      "family": "random-buildings",
+      "channel": "data/holdout/routes/map-9944-route-0.npz",
+      "channel_sha256": "4e5e1ad356114de7485ae959f70643e7b2cbb0b19db2bebaef4fe74c21dd6b3f",
+      "beam": "data/holdout/beams/wmmse-strong-quality/9944-0.npz",
+      "beam_sha256": "c760556a07deab61dee927967d31b2ab876503fe14324859b4bd56b1b1f3c371",
+      "posterior": "data/holdout/wmmse-posterior/9944-0.npz",
+      "posterior_sha256": "c82e4f3480e533b8e870ba04f422d71a165a363ea847b228c2a985e4f102066a"
+    },
+    {
+      "map": 9945,
+      "route": 0,
+      "family": "random-buildings",
+      "channel": "data/holdout/routes/map-9945-route-0.npz",
+      "channel_sha256": "7547e74f56f1b1e2c15ee8bb28a8d7ee4862943ce973d69ee6add4156dec49f2",
+      "beam": "data/holdout/beams/wmmse-strong-quality/9945-0.npz",
+      "beam_sha256": "e9d0a36ddd88dd6297694ec47df0776cf78223af7c34ddbeca53e3dd49112510",
+      "posterior": "data/holdout/wmmse-posterior/9945-0.npz",
+      "posterior_sha256": "9d9b1d3344c7b0191c022c92a176a28ed3a92c30cf2fb08c00655133102873ed"
+    },
+    {
+      "map": 9946,
+      "route": 0,
+      "family": "street-grid",
+      "channel": "data/holdout/routes/map-9946-route-0.npz",
+      "channel_sha256": "482477479ddfbafc3293c7011003841b2131c99690e245fcd4f99ec768adb499",
+      "beam": "data/holdout/beams/wmmse-strong-quality/9946-0.npz",
+      "beam_sha256": "871d2f9b7e8e5727d27ae69bbea48e58a8b5e85f2901a67c0cea1258073e78a2",
+      "posterior": "data/holdout/wmmse-posterior/9946-0.npz",
+      "posterior_sha256": "d877815c62e9131ba291338b824c5de603ad6e21a7b6c3dc6ebf97517af9d285"
+    },
+    {
+      "map": 9947,
+      "route": 0,
+      "family": "street-grid",
+      "channel": "data/holdout/routes/map-9947-route-0.npz",
+      "channel_sha256": "25992ecce70f0a37731452bd649e51cf4802e6a7ce97a0088b216d4d98df4184",
+      "beam": "data/holdout/beams/wmmse-strong-quality/9947-0.npz",
+      "beam_sha256": "bd73a1ad90dcb704b0765aed714c18fc26950da74ab935aa9400477afd7747ae",
+      "posterior": "data/holdout/wmmse-posterior/9947-0.npz",
+      "posterior_sha256": "bb6d45b482312760053d6ccf6bcbaf577d10841605f4a57105d46a6ff7d32b2a"
+    },
+    {
+      "map": 9948,
+      "route": 0,
+      "family": "street-grid",
+      "channel": "data/holdout/routes/map-9948-route-0.npz",
+      "channel_sha256": "1bbe02f783c135374cac9818a963ba485232db140a65b0721bab4f192c72110d",
+      "beam": "data/holdout/beams/wmmse-strong-quality/9948-0.npz",
+      "beam_sha256": "735657c4dd972836b002345fef1cb72e51f873c2dcef11248f82d02a64d636fc",
+      "posterior": "data/holdout/wmmse-posterior/9948-0.npz",
+      "posterior_sha256": "9dbb8cda179a9befcf861732a30a1411e8333063150e6f60d473a128a1a361a6"
+    },
+    {
+      "map": 9949,
+      "route": 0,
+      "family": "street-grid",
+      "channel": "data/holdout/routes/map-9949-route-0.npz",
+      "channel_sha256": "f2d4119dcfd44440e48c50a75d927c878daa8a65f12dea012bb6c95801c4a7e2",
+      "beam": "data/holdout/beams/wmmse-strong-quality/9949-0.npz",
+      "beam_sha256": "49fd1b1a347a52989a2e1db643b67f9a322bbbb50716f0feb9195bb687635418",
+      "posterior": "data/holdout/wmmse-posterior/9949-0.npz",
+      "posterior_sha256": "f580d402541d6035d8182bfe6defeed29aa3b583c1a8a0b6efdf5d8085ff3d1b"
+    },
+    {
+      "map": 9950,
+      "route": 0,
+      "family": "street-grid",
+      "channel": "data/holdout/routes/map-9950-route-0.npz",
+      "channel_sha256": "cecf56c694893abe862b6044c650628b90fdd2ef5f4023ab27b6bad914b8394b",
+      "beam": "data/holdout/beams/wmmse-strong-quality/9950-0.npz",
+      "beam_sha256": "2297c237f806861881909552b20b4100dd344d0f14a9fdec000e6f719c1fb27e",
+      "posterior": "data/holdout/wmmse-posterior/9950-0.npz",
+      "posterior_sha256": "2e479bb6069dfc1d9f73e03298b8b9e1d2e718089adddb9d2584b08026ce4e20"
+    },
+    {
+      "map": 9951,
+      "route": 0,
+      "family": "street-grid",
+      "channel": "data/holdout/routes/map-9951-route-0.npz",
+      "channel_sha256": "c87206ac0cdfc96fc25e92be86bd7343aedd3d0f69cc97729df86e1edc93f8ab",
+      "beam": "data/holdout/beams/wmmse-strong-quality/9951-0.npz",
+      "beam_sha256": "aed006509717b9176f19083b6d9c4c7f1d71e12d5d1320e12b4300d77c3ae598",
+      "posterior": "data/holdout/wmmse-posterior/9951-0.npz",
+      "posterior_sha256": "2956c3862e4c560fec9712703b1b3b0a10e9e68e1ade8024d86f5d563ba5dcef"
+    }
+  ],
+  "development_selection": {
+    "maps": [
+      2000,
+      2001,
+      2004,
+      2006,
+      2100,
+      2101,
+      2104,
+      2106
+    ],
+    "frames": 624,
+    "selected_development_wsr": 24.58391778211932
+  }
+}

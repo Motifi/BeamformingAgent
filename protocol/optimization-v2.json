@@ -1,0 +1,17 @@
+{
+  "id": "history-optimization-v2",
+  "observation_protocol": "mobile-d2d-sync-variable-history-v1",
+  "selection_and_inference": "protocol/history-study-v1.json",
+  "previous_run": "results/history-v1/development-manifest.json",
+  "hypotheses": [
+    "A full pretrained backbone with a high-precision hidden-state posterior readout and recurrent interference-price updates can improve true next-frame WSR.",
+    "Predicting subtle port-relative motion and protecting subsets of receivers can improve conditional WSR and supply stronger analytic controls.",
+    "Capturing the fixed-size numerical computation on the GPU can reduce batch-one delivery latency at matched beam quality."
+  ],
+  "primary_comparison": "Three fixed seeds versus ordinary conditional WMMSE with the same K, tuned on train/dev. Retain the archived comparator and also report improved causal predictor + WMMSE and matched solver/initialization controls. Identify any analytic contribution separately from backbone learning.",
+  "primary_target": "at least 3 percent relative ideal-delivery WSR improvement and a positive lower bound of the paired whole-map 95 percent interval on the locked confirmatory panel",
+  "development_only_now": true,
+  "latency": "GPU synchronized CPU-CSI-to-CPU-physical-beam batch one; 624 development frames; report actual timing, delivered-beam replay and approximations independently from ideal WSR",
+  "arithmetic": "H[f-K:f] chronological [time,Rx,Tx,port], complex row channels; send at f=decision+1; horizon 12ms; each physical W row has squared norm 1e-4 W",
+  "holdout": "Follow development stability gate. Before formal evaluation archive exact models, three checkpoints, causal comparator, code and statistical settings. Use only one confirmatory evaluation on the registered twelve maps."
+}

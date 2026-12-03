@@ -1,0 +1,19 @@
+{
+  "interface": "protocol/history-csi-v1.json",
+  "rank_metric": "ideal_delivery_equal_map_wsr",
+  "history_screen": [1, 4, 8, 16],
+  "conditional_24": "Compare 24 on the same frames if 16 beats 8 with a positive lower map-bootstrap bound for WMMSE or for the paired model. For the model, the improvement must also survive a second paired seed.",
+  "model_selection": "Screen at the same steps and training samples. Confirm finalists on seeds [0,1,2]. Rank by arithmetic mean of complete development map-balanced WSR over seeds. Break exact ties by shorter K and then frozen backbone.",
+  "comparison": "Compare model and strongest dev-selected WMMSE configuration using the same K. Also report best WMMSE across K. Score first-beam reuse on all frames including the first.",
+  "paired_statistics": {
+    "within_map": "Average frames within route, then routes within map, then seeds within map before subtraction.",
+    "replicates": 50000,
+    "rng_numpy_pcg64_seed": 20261203,
+    "interval": "two-sided percentile interval [2.5,97.5] on absolute WSR difference",
+    "dev": "resample the eight whole maps with replacement; development intervals are descriptive after selection",
+    "holdout": "sample six whole maps with replacement separately in each of the two registered scenario families, then weight the twelve draws equally",
+    "relative_gain": "100*(mean_model/mean_same_K_WMMSE-1)"
+  },
+  "open_holdout_only_if": "On complete dev the bootstrap lower bound is positive and each of seeds 0,1,2 beats the same-K baseline. Lock evaluation code, config, checkpoints, posterior generation, solver and statistics before evaluation. The confirmatory holdout target is at least 3% relative gain and a strictly positive paired lower bound.",
+  "report": "A negative dev result stops confirmatory exposure of the holdout. Keep failed trials and observed coverage, per-map, per-seed, first-beam and batch-one timing evidence."
+}

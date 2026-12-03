@@ -1,0 +1,33 @@
+{
+  "id": "mobile-d2d-sync-variable-history-v1",
+  "splits": "protocol/splits.json",
+  "panels": {
+    "train": {"maps": 160, "routes_per_map": 2, "first_frame": 25, "last_frame": 63},
+    "dev": {"maps": 8, "routes_per_map": 2, "first_frame": 25, "last_frame": 63},
+    "holdout": {"maps": 12, "routes_per_map": 1, "first_frame": 25, "last_frame": 143}
+  },
+  "initial_history_lengths": [1, 4, 8, 16],
+  "conditional_history_length": 24,
+  "condition": "Compare K=24 only if K=16 continues to improve WSR stably on development maps.",
+  "decision_frame": "f-1",
+  "send_frame": "f",
+  "frame_seconds": 0.012,
+  "prediction_seconds": 0.012,
+  "observation": "H[f-K:f] in chronological order, synchronous, noise-free, complete complex row channels",
+  "input_axes": ["history", "rx", "tx", "port"],
+  "snapshot_shape": [8, 8, 4],
+  "system_information": ["receiver_rate_weights", "receiver_noise_power_w", "tx_power_w", "frame_seconds"],
+  "beam_axes": ["tx", "port"],
+  "beam_shape": [8, 4],
+  "beam_unit": "sqrt(watt)",
+  "tx_power_w": 0.0001,
+  "received_power": "abs(H[f,r,j,:] @ W[f,j,:])**2",
+  "score": "true_send_frame_weighted_sum_rate_bit_s_hz",
+  "delivery": "ideal",
+  "aggregation": ["mean_over_send_frames", "equal_routes_within_map", "equal_maps"],
+  "latency": {"batch_size": 1, "scope": "pack raw available CSI through output physical beam ready", "budget_ms": 12, "statistics": ["p50_ms", "p95_ms", "p99_ms", "on_time_fraction"]},
+  "formal_comparator": "causal prediction or inferred uncertainty followed by WMMSE using exactly the same K snapshots",
+  "model_seeds": [0, 1, 2],
+  "formal_target": {"relative_wsr_gain_at_least": 0.03, "paired_map_95pct_lower_bound_strictly_above": 0},
+  "holdout": "After locking the development-selected configuration, weights for all three seeds, comparator and statistical procedure, average seeds within map. Bootstrap whole paired maps within the two scenarios."
+}

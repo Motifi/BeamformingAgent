@@ -1,0 +1,25 @@
+{
+  "id": "mobile-d2d-sync-csi-v1",
+  "splits": "protocol/splits.json",
+  "panels": {
+    "train": {"maps": 160, "routes_per_map": 2, "first_frame": 25, "last_frame": 63},
+    "dev": {"maps": 8, "routes_per_map": 2, "first_frame": 25, "last_frame": 63},
+    "holdout": {"maps": 12, "routes_per_map": 1, "first_frame": 25, "last_frame": 143}
+  },
+  "frame_seconds": 0.012,
+  "decision_lead_frames": 1,
+  "csi": "synchronous_noise_free_full_complex_row_channels",
+  "source_frame_offsets_in_time_order": {"main": [-4, -3, -2, -1], "one_snapshot_control": [-1]},
+  "input_axes": ["history", "rx", "tx", "port"],
+  "array_shape_per_snapshot": [8, 8, 4],
+  "system_information": ["receiver_rate_weights", "receiver_noise_power_w", "tx_power_w", "frame_seconds"],
+  "beam_axes": ["tx", "port"],
+  "tx_power_w": 0.0001,
+  "received_power": "abs(H[f,r,j,:] @ W[f,j,:])**2",
+  "main_comparator": "causal predictor with the same four snapshots, followed by conditional WMMSE",
+  "diagnostic_references": ["WMMSE designed for H[f-1] without prediction", "WMMSE designed for H[f] with instantaneous CSI"],
+  "score": "true_send_frame_weighted_sum_rate_bit_s_hz",
+  "delivery_assumption": "ideal",
+  "aggregation": ["mean_over_send_frames", "equal_routes_within_map", "equal_maps"],
+  "timing": {"batch_size": 1, "budget_ms": 12, "scope": "pack available snapshots through beam ready"}
+}

@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.npz binary
+*.npy binary
+*.png binary
+*.pt binary
+*.safetensors binary
+*.zip binary
+
+# Preserve the exact source bytes recorded in the completed v2 experiment lock.
+/d2d_inkling/backbone.py -text whitespace=-blank-at-eof,cr-at-eol
+/d2d_history/baseline.py whitespace=-blank-at-eol
+
+# Keep published receipts and summaries byte-identical to the local archive.
+/results/** -text whitespace=cr-at-eol

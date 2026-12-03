@@ -1,163 +1,91 @@
-"""Multi-start WMMSE for single-stream D2D with fixed per-Tx power."""
-
-import argparse
-import json
+"""Reproduce fixed-power conditional sample-average WMMSE from frozen causal posteriors."""
 import math
-from pathlib import Path
 
+import numpy as np
 import torch
 
-from .benchmark import dataset, rates
-from .model import conventional_beams, leakage_beams, unit_beams
+from ._wmmse_ops import SampleMatrices, conventional_beams, posterior, sphere_solve, unit_beams
+from .evaluation import protocol, verified_file
+from .metrics import TX_POWER, score_physical
 
 
-def sphere_solve(matrix: torch.Tensor, rhs: torch.Tensor) -> torch.Tensor:
-    """Minimize wᴴAw − 2 Re(wᴴb) subject to ||w||² = 1."""
-    eigenvalues, basis = torch.linalg.eigh(matrix)
-    offsets = eigenvalues - eigenvalues[..., :1]
-    projected = (basis.mH @ rhs.unsqueeze(-1)).squeeze(-1)
-    power = projected.abs().square()
-    # The shifted multiplier is nonnegative. Its unshifted value can be negative.
-    lower = torch.zeros_like(offsets[..., :1])
-    upper = power.sum(-1, keepdim=True).sqrt()
-    tiny = torch.finfo(power.dtype).tiny
-    for _ in range(36):
-        shift = (lower + upper) / 2
-        trial_power = (power / (offsets + shift).square().clamp_min(tiny)).sum(-1, keepdim=True)
-        lower = torch.where(trial_power > 1, shift, lower)
-        upper = torch.where(trial_power > 1, upper, shift)
+@torch.inference_mode()
+def solve_frame(mean, covariance, weights, identity, budget):
+    """Solve one frame. Posterior rows are normalized by sqrt(P/noise); physical W is in sqrt(watt)."""
+    map_id, route, frame = identity
+    center = torch.as_tensor(mean)[None]
+    variance = torch.as_tensor(covariance)[None]
+    draw_seed = 731773 + int(map_id) * 10000 + int(route) * 100 + int(frame)
+    samples = posterior(center, variance, budget["draws"], draw_seed)
+    operators = SampleMatrices(samples.to(torch.complex128))
+    weight = torch.as_tensor(weights, dtype=torch.float64)[None, None, None]
+    links, ports = mean.shape[-2:]
+    diagonal = torch.eye(links, dtype=torch.bool)
+    starts = list(conventional_beams(center.to(torch.complex128)).values())
+    generator = torch.Generator().manual_seed(1719)
+    for _ in range(budget["random_starts"]):
+        random = torch.randn((1, links, ports), generator=generator, dtype=torch.complex128)
+        starts.append(unit_beams(random))
+    directions = torch.stack(starts, dim=1)
 
-    # If b is orthogonal to the lowest eigenspace and the limiting solution
-    # lies inside the sphere, place the unused norm in that eigenspace.
-    lowest = offsets <= 1e-12 * eigenvalues.abs().amax(-1, keepdim=True).clamp_min(1)
-    boundary = projected.masked_fill(lowest, 0) / offsets.masked_fill(lowest, 1)
-    remaining = 1 - boundary.abs().square().sum(-1, keepdim=True)
-    hard_case = (remaining >= 0) & (
-        projected.masked_fill(~lowest, 0).abs().amax(-1, keepdim=True)
-        <= 1e-14 * power.sum(-1, keepdim=True).sqrt()
-    )
-    boundary[..., :1] = remaining.clamp_min(0).sqrt()
-    solution = projected / (offsets + upper).clamp_min(tiny)
-    coords = torch.where(hard_case, boundary, solution)
-    return unit_beams((basis @ coords.unsqueeze(-1)).squeeze(-1))
+    def objective(beams):
+        response = operators.receive(beams)
+        direct = response.diagonal(dim1=-2, dim2=-1)
+        power = response.real.square() + response.imag.square()
+        signal = power.diagonal(dim1=-2, dim2=-1)
+        interference = 1 + power.masked_fill(diagonal, 0).sum(-1)
+        value = (torch.log1p(signal / interference) * weight).sum(-1).mean(-1) / math.log(2)
+        price = weight * signal / (interference * (interference + signal))
+        drive = weight * direct / interference
+        return value, price, drive
 
-
-def coefficients(channels, beams, outer, direct, mask):
-    received = torch.einsum("brtn,btn->brt", channels, beams)
-    power = received.abs().square()
-    desired = received.diagonal(dim1=-2, dim2=-1)
-    noise_interference = 1 + power.masked_fill(mask, 0).sum(-1)
-    total = noise_interference + desired.abs().square()
-    receiver = desired / total
-    inverse_mse = total / noise_interference
-    penalty = inverse_mse * receiver.abs().square()
-    matrix = (outer * penalty[:, :, None, None, None]).sum(1)
-    rhs = (inverse_mse * receiver)[..., None] * direct
-    return matrix, rhs
-
-
-@torch.no_grad()
-def solve(channels: torch.Tensor, initial: torch.Tensor, steps: int, tolerance: float):
-    direct = channels.diagonal(dim1=1, dim2=2).transpose(1, 2).conj()
-    outer = channels.conj().unsqueeze(-1) * channels.unsqueeze(-2)
-    mask = torch.eye(channels.shape[1], dtype=torch.bool, device=channels.device)
-    beams = initial.clone()
-    iterations = torch.full((len(channels),), steps)
-    indices = torch.arange(len(channels))
-    max_decrease = 0.0
-    for step in range(1, steps + 1):
-        active = beams[indices]
-        csi = channels[indices]
-        matrix, rhs = coefficients(csi, active, outer[indices], direct[indices], mask)
-        updated = sphere_solve(matrix, rhs)
-        change = rates(csi, updated) - rates(csi, active)
-        max_decrease = max(max_decrease, -change.min().item())
-        beams[indices] = updated
-        done = change.abs() <= tolerance
-        iterations[indices[done]] = step
-        indices = indices[~done]
-        if indices.numel() == 0:
+    value, price, drive = objective(directions)
+    converged = 0
+    for step in range(1, budget["steps"] + 1):
+        matrix, rhs = operators.update(price, drive)
+        directions = sphere_solve(matrix, rhs)
+        updated, price, drive = objective(directions)
+        delta = updated - value
+        if delta.amin() < -2e-6:
+            raise ArithmeticError("WMMSE conditional sample objective decreased")
+        converged = converged + 1 if delta.abs().amax() < budget["tolerance"] else 0
+        value = updated
+        if converged == 3:
             break
-
-    matrix, rhs = coefficients(channels, beams, outer, direct, mask)
-    gradient = rhs - (matrix @ beams.unsqueeze(-1)).squeeze(-1)
-    tangent = gradient - (gradient * beams.conj()).real.sum(-1, keepdim=True) * beams
-    residual = (2 / math.log(2)) * torch.linalg.vector_norm(tangent.flatten(1), dim=-1)
-    return beams, iterations, residual, max_decrease
+    best = value[0].argmax()
+    beam = directions[0, best].to(samples.dtype) * TX_POWER**0.5
+    return beam.numpy(), step, value[0, best].item()
 
 
-def arguments():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--test", type=int, default=1024)
-    parser.add_argument("--test-seed", type=int, default=27003)
-    parser.add_argument("--links", type=int, default=4)
-    parser.add_argument("--random-starts", type=int, default=4)
-    parser.add_argument("--regularization", type=float, default=1.0, help="leakage baseline coefficient")
-    parser.add_argument("--steps", type=int, default=400)
-    parser.add_argument("--tolerance", type=float, default=1e-9)
-    parser.add_argument("--output", type=Path)
-    args = parser.parse_args()
-    if min(args.test, args.steps, args.links) < 1 or args.random_starts < 0:
-        parser.error("Use positive scene, step and link counts, and a nonnegative random start count.")
-    if not math.isfinite(args.tolerance) or args.tolerance <= 0:
-        parser.error("Tolerance must be finite and positive.")
-    if not math.isfinite(args.regularization) or args.regularization <= 0:
-        parser.error("Regularization must be finite and positive.")
-    return args
-
-
-def main():
-    args = arguments()
-    torch.set_num_threads(min(4, torch.get_num_threads()))
-    channels = dataset(args.test, args.test_seed, args.links).to(torch.complex128)
-    starts = conventional_beams(channels)
-    if args.regularization != 1.0:
-        starts["regularized"] = leakage_beams(channels, regularization=args.regularization)
-    generator = torch.Generator().manual_seed(1729)
-    for i in range(args.random_starts):
-        starts[f"random_{i + 1}"] = unit_beams(
-            torch.randn(channels.shape[:1] + channels.shape[2:], dtype=channels.dtype, generator=generator)
-        )
-    details, candidates, weights, residuals = {}, [], [], []
-    for name, initial in starts.items():
-        beams, counts, residual, decrease = solve(channels, initial, args.steps, args.tolerance)
-        achieved = rates(channels, beams)
-        candidates.append(achieved)
-        weights.append(beams)
-        residuals.append(residual)
-        details[name] = {
-            "initial_mean_rate": rates(channels, initial).mean().item(),
-            "final_mean_rate": achieved.mean().item(),
-            "mean_iterations": counts.double().mean().item(),
-            "fraction_at_iteration_limit": (counts == args.steps).double().mean().item(),
-            "max_step_rate_decrease": decrease,
-            "median_tangent_gradient_norm": residual.median().item(),
-        }
-    best, indices = torch.stack(candidates).max(0)
-    batch = torch.arange(len(channels))
-    best_beams = torch.stack(weights)[indices, batch]
-    best_residual = torch.stack(residuals)[indices, batch]
-    report = {
-        "links": args.links,
-        "test_scenes": args.test,
-        "test_seed": args.test_seed,
-        "rate_improvement_tolerance": args.tolerance,
-        "initial_regularization": args.regularization,
-        "max_iterations_per_start": args.steps,
-        "starts": details,
-        "best_of_starts_mean_sum_rate_bits_s_hz": best.mean().item(),
-        "best_of_starts_rate_quantiles_05_50_95": best.quantile(best.new_tensor([.05, .5, .95])).tolist(),
-        "best_of_starts_tangent_gradient_norm_quantiles_50_95_100": (
-            best_residual.quantile(best.new_tensor([.5, .95, 1])).tolist()
-        ),
-        "best_of_starts_max_unit_power_error": (best_beams.abs().square().sum(-1) - 1).abs().max().item(),
-    }
-    output = json.dumps(report, indent=2, allow_nan=False) + "\n"
-    if args.output:
-        args.output.write_text(output, encoding="utf-8")
-    else:
-        print(output, end="")
-
-
-if __name__ == "__main__":
-    main()
+def reproduce(map_id=None, transmit_frame=None):
+    """Re-solve the selected decisions on CPU, then independently score W on the raw channel."""
+    experiment = protocol()
+    if transmit_frame is not None and not experiment["first_frame"] <= transmit_frame <= experiment["last_frame"]:
+        raise ValueError("The registered transmit frames are 25 through 143")
+    entries = [row for row in experiment["routes"] if map_id is None or map_id == row["map"]]
+    if not entries:
+        raise ValueError(f"Unknown map {map_id}")
+    torch.set_num_threads(1)
+    for row in entries:
+        with np.load(verified_file(row, "posterior"), allow_pickle=False) as frozen:
+            means, covariances = frozen["mean"], frozen["covariance"]
+            frames, weights = frozen["frames"], frozen["weights"]
+        selected = np.arange(len(frames)) if transmit_frame is None else np.flatnonzero(frames == transmit_frame)
+        rebuilt, iterations, objectives = [], [], []
+        for index in selected:
+            identity = (row["map"], row["route"], int(frames[index]))
+            beam, count, objective = solve_frame(means[index], covariances[index], weights, identity, experiment["budget"])
+            rebuilt.append(beam)
+            iterations.append(count)
+            objectives.append(objective)
+        # TX-time channel is read only after generation of all selected beams.
+        with np.load(verified_file(row, "channel"), allow_pickle=False) as raw:
+            _, wsr, _ = score_physical(raw["h"][frames[selected]], np.stack(rebuilt), weights, float(raw["noise_w"]))
+        with np.load(verified_file(row, "beam"), allow_pickle=False) as reference:
+            expected = reference["quality_wsr"][selected]
+            np.testing.assert_allclose(wsr, expected, rtol=2e-5, atol=2e-5)
+            np.testing.assert_allclose(objectives, reference["wmmse_sample_objective"][selected], rtol=2e-5, atol=2e-5)
+            iteration_delta = int(np.max(np.abs(reference["wmmse_iterations"][selected] - iterations)))
+        print(f"map {row['map']}, {len(selected)} frames, WSR {wsr.mean():.8f} bit/s/Hz, "
+              f"max |WSR difference| {np.max(np.abs(wsr - expected)):.3g}, "
+              f"max iteration difference {iteration_delta}", flush=True)

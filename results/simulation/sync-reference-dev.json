@@ -1,0 +1,112 @@
+{
+  "protocol_id": "mobile-d2d-sync-csi-v1",
+  "registered_data_panel": "mobile-d2d-v1/dev",
+  "delivery": "ideal",
+  "frame_seconds": 0.012,
+  "send_frame_range_inclusive": [
+    25,
+    63
+  ],
+  "maps": 8,
+  "routes": 16,
+  "scored_frames": 624,
+  "tx_power_w": 0.0001,
+  "unit": "bit/s/Hz",
+  "observation": "full synchronous noise-free complex H",
+  "selector": "For send frame f take the archived WMMSE beam by (map, route, source=f-k).",
+  "interpretation": {
+    "previous_snapshot_wmmse": "K=1, H[f-1] with no prediction",
+    "current_snapshot_wmmse": "offline ideal reference with H[f] known at design",
+    "four_history_causal_wmmse": "not scored; no matching four-history posterior"
+  },
+  "scoring": "Raw H[frame,Rx,Tx,port], complex row convention. Use |H[f,r,j,:] @ W[j,:]|^2 for signal and interference, sum the weighted log2(1+SINR), then average over frames within route, routes within map, and maps equally.",
+  "archive": "results/horizon/wmmse/aging/frames.npz",
+  "archive_sha256": "8ca3e59e5f59901b45613f6214e02be49295750bd86f6cf7cab815e5385a3ea1",
+  "archive_method": "d2d_horizon.wmmse.solve_source_frames",
+  "archive_records_verified": 2560,
+  "unique_source_beams": 640,
+  "raw_channel_sha256_verified": {
+    "data/corpus/map-2000-route-0.npz": "c7b709e1f23b6d8c13641fadbc3be6dec4e8e943b6b5a1b362f264146f327830",
+    "data/corpus/map-2000-route-1.npz": "f1f4e3c7bd528fa7cc999b4b8d7313e62997fd3a903fae367644047ddea9be6c",
+    "data/corpus/map-2001-route-0.npz": "dc4f39c58d064d915a9561df2ef333d65bac36bf25d54355469a42fe56381f22",
+    "data/corpus/map-2001-route-1.npz": "c6b47fcd92e95dd8936fb6ce63cc43e0c068571b02c95fa490859fb67a2654af",
+    "data/corpus/map-2004-route-0.npz": "96de0fd096c6e485cd1e336ed702043a41eacfc5cec02eb71406dd2db661afba",
+    "data/corpus/map-2004-route-1.npz": "4bb8f6728a35a65bdd5a1cf53a0b8d72c669b5c9b9c40aeb2d40c6ea364b68af",
+    "data/corpus/map-2006-route-0.npz": "3f8643865e11b348d15933d81947352ff1be12afd11ec8e127b4a82336229cb4",
+    "data/corpus/map-2006-route-1.npz": "379adc7b814b8d08e9cc5bad7fc2740165ff741279bfd7e9e81cb0a33061c849",
+    "data/corpus/map-2100-route-0.npz": "9ae1861cd019ae977372c8ae661532bc16babcf8c47943884b3b507c7ec370e1",
+    "data/corpus/map-2100-route-1.npz": "b54bf96037759a613fde07e9519505a9135bb0fdde1358b90e06053eedd6b8a1",
+    "data/corpus/map-2101-route-0.npz": "7bff70d430697eaf667fc08388487df18dc3969728cf8a4d761dcf4ac5fbdaf6",
+    "data/corpus/map-2101-route-1.npz": "e698bf8a968483d88c085b6db4285695b011120c772153d32448a6a3d3004636",
+    "data/corpus/map-2104-route-0.npz": "1301f425b2712bc70be6b9ea61f87e9e22520805b1ccd3318824fbff9af33b99",
+    "data/corpus/map-2104-route-1.npz": "f4b04ccd580f8bf12168f831600cb9cd07849d275dbd91f70e734a96448af85a",
+    "data/corpus/map-2106-route-0.npz": "bbe71c172f4eafe760402f8fc2738d9359f235e516d61becb82270d60bfdb352",
+    "data/corpus/map-2106-route-1.npz": "9fa71a401fbe8497d481ea7c0f24efe73b32b4a6293dc32dab3a8a86d1a2d94a"
+  },
+  "methods": {
+    "previous_snapshot_wmmse": {
+      "source_offset_frames": 1,
+      "mean_wsr_bit_s_hz": 25.78463675715467,
+      "map_wsr": {
+        "2000": 26.52598184176834,
+        "2001": 26.97164589263616,
+        "2004": 15.883783414338353,
+        "2006": 36.77718159379199,
+        "2100": 22.32460689420882,
+        "2101": 29.31449359371328,
+        "2104": 26.49955149737027,
+        "2106": 21.979849329410136
+      },
+      "route_wsr": {
+        "2000-0": 33.396740275230044,
+        "2000-1": 19.655223408306632,
+        "2001-0": 28.250584946415103,
+        "2001-1": 25.692706838857223,
+        "2004-0": 19.352106796622213,
+        "2004-1": 12.415460032054492,
+        "2006-0": 43.82826108020327,
+        "2006-1": 29.7261021073807,
+        "2100-0": 25.067910029578513,
+        "2100-1": 19.581303758839127,
+        "2101-0": 25.439180462874955,
+        "2101-1": 33.1898067245516,
+        "2104-0": 26.83858007619381,
+        "2104-1": 26.160522918546732,
+        "2106-0": 15.795260606575876,
+        "2106-1": 28.164438052244396
+      }
+    },
+    "current_snapshot_wmmse": {
+      "source_offset_frames": 0,
+      "mean_wsr_bit_s_hz": 47.83051759838201,
+      "map_wsr": {
+        "2000": 43.44322605304452,
+        "2001": 50.54476077405125,
+        "2004": 38.91231503391266,
+        "2006": 57.262399315097184,
+        "2100": 44.8847461953215,
+        "2101": 50.20874268654846,
+        "2104": 50.48295218756422,
+        "2106": 46.9049985415163
+      },
+      "route_wsr": {
+        "2000-0": 44.58620632017263,
+        "2000-1": 42.30024578591641,
+        "2001-0": 52.196060129326646,
+        "2001-1": 48.89346141877585,
+        "2004-0": 39.07712961467943,
+        "2004-1": 38.7475004531459,
+        "2006-0": 65.72690326531163,
+        "2006-1": 48.79789536488273,
+        "2100-0": 46.171700399689755,
+        "2100-1": 43.59779199095323,
+        "2101-0": 47.8066484019436,
+        "2101-1": 52.610836971153326,
+        "2104-0": 56.075161260065265,
+        "2104-1": 44.890743115063174,
+        "2106-0": 47.28466901065093,
+        "2106-1": 46.52532807238167
+      }
+    }
+  }
+}
