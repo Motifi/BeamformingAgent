@@ -1,0 +1,15 @@
+{
+  "id": "mobile-d2d-v1",
+  "frame_seconds": 0.012,
+  "tx_power_w": 0.0001,
+  "decision_lead_frames": 1,
+  "delivery_assumption": "ideal",
+  "latency_budget_seconds": 0.012,
+  "aggregation": ["mean_over_send_frames", "equal_routes_within_map", "equal_maps"],
+  "splits": "protocol/splits.json",
+  "panels": {
+    "train":   {"maps": 160, "routes_per_map": 2, "first_frame": 25, "last_frame": 63},
+    "dev":     {"maps": 8,   "routes_per_map": 2, "first_frame": 25, "last_frame": 63},
+    "holdout": {"maps": 12,  "routes_per_map": 1, "first_frame": 25, "last_frame": 143}
+  }
+}

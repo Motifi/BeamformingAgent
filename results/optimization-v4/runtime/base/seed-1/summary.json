@@ -1,0 +1,43 @@
+{
+  "seed": 1,
+  "mode": "base",
+  "methods": {
+    "mixed": {
+      "calls": 8,
+      "p50_ms": 5815.084400033811,
+      "p95_ms": 6143.016330010141,
+      "p99_ms": 6146.744866025983,
+      "minimum_ms": 5630.100000009406,
+      "maximum_ms": 6147.677000029944,
+      "on_time_calls": 0,
+      "on_time_rate": 0.0,
+      "mean_batch_wsr_difference": 2.6536996843518068e-05,
+      "max_abs_batch_wsr_difference": 0.00020094505913448302
+    },
+    "matched-wmmse": {
+      "calls": 8,
+      "p50_ms": 5810.504349996336,
+      "p95_ms": 6117.2238200262655,
+      "p99_ms": 6120.525244033197,
+      "minimum_ms": 5655.070899985731,
+      "maximum_ms": 6121.35060003493,
+      "on_time_calls": 0,
+      "on_time_rate": 0.0,
+      "mean_batch_wsr_difference": -1.5237501624909555e-06,
+      "max_abs_batch_wsr_difference": 1.421503736764862e-05
+    }
+  },
+  "hardware": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13600KF",
+    "physical_cores": 14,
+    "logical_cores": 20,
+    "gpu_status": "NVIDIA GeForce RTX 5070 Ti, 621.40, 16303 MiB, 6889 MiB, 10 %",
+    "torch": "2.9.1+cu130",
+    "cuda": "13.0",
+    "torch_threads": 2,
+    "numpy": "2.2.6",
+    "os": "Windows-11-10.0.26300-SP0",
+    "free_memory_gib": 12.999168395996094
+  },
+  "sample": "Eight maps, f44, alternating routes, warm batch one, raw physical input to CPU W; research processes concurrent."
+}

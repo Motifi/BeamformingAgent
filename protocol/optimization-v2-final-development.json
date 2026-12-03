@@ -1,0 +1,15 @@
+{
+  "protocol": "mobile-d2d-sync-variable-history-v1",
+  "phase": "Exploratory development follow-up after observing the first 512-step K8 seeds. This file is not a retrospective registration of those scores.",
+  "why": "Conventional starts can understate same-information WMMSE. A stronger trajectory forecast and train-calibrated residual sampler need the same protected candidate construction before declaring an improvement.",
+  "comparator_grid_completion": "Retain all earlier results. For K8 additionally complete training-supervised linear residual correction plus the same empirical posterior grid already evaluated at K4, K8, K16 and K24. Compare Gaussian and empirical WMMSE, protected and conventional starts where evaluated. The warm-started empirical control includes the cost and full computation of the Gaussian control. Display the maximum entire-development score per K.",
+  "candidate_followup": [
+    "Complete frozen, identity, LoRA, projection and length comparisons of the first joint solver.",
+    "Test the train-fitted residual correction at K8 and causal local-window weighting at K16 and K24 inside the numerical tokens. Refit task modules from fresh initializations.",
+    "Test supervised rate ranking with frozen physical proposals and a matched no-backbone control. Use the full pretrained last hidden state in the main model. Keep large offline search distinct from batch-one deadline timing.",
+    "If ascending the learned scoring function lowers true development WSR, discard that continuous update. Keep the negative result.",
+    "Assess the next candidate through matched training or train-time physical error calibration. Compare at least three distinct changes before diagnosing a plateau."
+  ],
+  "selection": "Use the highest mean ideal WSR among complete three-seed configurations, across K. Do not prefer a configuration solely because its same-K comparator is weaker. A higher scoring single-seed screen is a finalist to confirm, not the selected model.",
+  "formal": "The original complete-development gate, one-time lock and 3 percent confirmatory criterion remain unchanged. No formal observations may guide any subsequent design. A successful model requires predictive evidence and an explicit comparison against equal-budget trained alternatives; publication itself cannot be guaranteed."
+}
